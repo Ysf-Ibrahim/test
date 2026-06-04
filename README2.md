@@ -46,8 +46,8 @@ Copy `.env.example` to `.env` and set values for local development.
 ```env
 NODE_ENV=development
 PORT=4000
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/cooleygo?schema=public
-JWT_SECRET=replace-with-a-long-random-secret
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/innovdocs?schema=public
+JWT_SECRET=replace
 JWT_EXPIRES_IN=1d
 DOC_STORAGE_DIR=storage/generated
 CORS_ORIGIN=http://localhost:3000
