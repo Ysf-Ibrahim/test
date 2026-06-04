@@ -1,5 +1,5 @@
 {
-  "name": "cooleygo",
+  "name": "innovdocs",
   "version": "0.1.0",
   "description": "AUIC phase 1 backend boilerplate for guided document automation.",
   "main": "dist/server.js",
