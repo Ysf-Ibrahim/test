@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  inventor
+  founder
+  innovation_center_admin
+}
+
+enum RequestStatus {
+  started
+  answers_validated
+  draft_generated
+  submitted_to_office
+  approved_by_office
+  changes_requested
+  archived
+}
+
+model User {
+  id              String             @id @default(uuid())
+  name            String
+  email           String             @unique
+  passwordHash    String
+  role            UserRole
+  universityId    String?
+  department      String?
+  affiliationType String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  requests        GeneratorRequest[]
+  auditEvents     AuditEvent[]
+}
+
+model DocumentResource {
+  id              String             @id @default(uuid())
+  slug            String             @unique
+  title           String
+  category        String
+  type            String
+  jurisdictions   String[]
+  intendedRoles   UserRole[]
+  description     String
+  limitations     String?
+  status          String             @default("active")
+  version         String             @default("1.0.0")
+  questionnaire   Json
+  template        Json
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  requests        GeneratorRequest[]
+}
+
+model GeneratorRequest {
+  id                 String              @id @default(uuid())
+  userId             String
+  documentResourceId String
+  status             RequestStatus       @default(started)
+  jurisdiction       String
+  purpose            String
+  answers            Json                @default("{}")
+  assumptions        String[]            @default([])
+  warnings           String[]            @default([])
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documentResource   DocumentResource    @relation(fields: [documentResourceId], references: [id])
+  generatedDocuments GeneratedDocument[]
+  auditEvents        AuditEvent[]
+
+  @@index([userId])
+  @@index([documentResourceId])
+  @@index([status])
+}
+
+model GeneratedDocument {
+  id          String           @id @default(uuid())
+  requestId   String
+  version     Int
+  format      String           @default("docx")
+  fileName    String
+  storagePath String
+  byteSize    Int
+  createdAt   DateTime         @default(now())
+  request     GeneratorRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, version])
+  @@index([requestId])
+}
+
+model AuditEvent {
+  id          String            @id @default(uuid())
+  requestId   String?
+  actorUserId String?
+  action      String
+  metadata    Json              @default("{}")
+  createdAt   DateTime          @default(now())
+  request     GeneratorRequest? @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  actor       User?             @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([requestId])
+  @@index([actorUserId])
+  @@index([action])
+}
